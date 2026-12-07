@@ -12,7 +12,6 @@ venv:
 
 install:
 	uv pip install -e .
-	uv pip install httpx
 
 pipeline:
 	$(PYTHON) scripts/run_full_pipeline.py
