@@ -49,6 +49,14 @@ def test_api_forensics_endpoint():
     assert "mean_tvk_seat_underestimate" in data
 
 
+def test_seat_error_counts_parties_missing_from_either_tally():
+    metric = ElectoralEvaluationMetrics.mean_absolute_seat_error
+    assert metric({"A": 3, "B": 4}, {"A": 3, "C": 2}) == 2.0
+    assert metric({"A": 3}, {"A": 3}) == 0.0
+    with pytest.raises(ValueError, match="at least one party"):
+        metric({}, {})
+
+
 def test_historical_backtesting():
     backtester = HistoricalElectionBacktester()
     df = backtester.run_historical_backtests()
