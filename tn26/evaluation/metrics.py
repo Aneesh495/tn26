@@ -55,6 +55,9 @@ class ElectoralEvaluationMetrics:
 
     @staticmethod
     def mean_absolute_seat_error(predicted_seats: Dict[str, int], actual_seats: Dict[str, int]) -> float:
-        """Compute Mean Absolute Seat Error across parties."""
-        errors = [abs(predicted_seats.get(p, 0) - actual_seats.get(p, 0)) for p in actual_seats]
-        return round(float(np.mean(errors)), 2)
+        """Average absolute seat error over parties in either tally."""
+        parties = predicted_seats.keys() | actual_seats.keys()
+        if not parties:
+            raise ValueError("seat error requires at least one party")
+        total_error = sum(abs(predicted_seats.get(p, 0) - actual_seats.get(p, 0)) for p in parties)
+        return round(total_error / len(parties), 2)
