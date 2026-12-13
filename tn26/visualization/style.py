@@ -1,5 +1,5 @@
 """Academic publication plotting style definitions and aesthetic configurations."""
-import matplotlib as mpl
+from pathlib import Path
 import matplotlib.pyplot as plt
 import seaborn as sns
 
@@ -30,3 +30,12 @@ def apply_academic_style() -> None:
         "grid.linewidth": 0.5,
     })
     sns.set_palette(["#C41E3A", "#003366", "#00873E", "#FF9933", "#8B0000", "#808080"])
+
+
+def save_figure(output: Path) -> None:
+    """Create the output folder only when a chart is about to be written."""
+    try:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        plt.savefig(output, dpi=300)
+    finally:
+        plt.close()

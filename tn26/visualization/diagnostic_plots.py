@@ -9,7 +9,7 @@ from tn26.config import PLOTS_DIR
 from tn26.data_ingestion.poll_harvester import PollHarvester
 from tn26.features.swing_elasticity import SwingElasticityCalculator
 from tn26.models.alliance_game_theory import AllianceGameTheoreticEngine
-from tn26.visualization.style import apply_academic_style
+from tn26.visualization.style import apply_academic_style, save_figure
 
 
 class ForensicDiagnosticPlots:
@@ -51,8 +51,7 @@ class ForensicDiagnosticPlots:
         plt.tight_layout()
 
         out_path = self.output_dir / filename
-        plt.savefig(out_path, dpi=300)
-        plt.close()
+        save_figure(out_path)
         return out_path
 
     def plot_shapley_power_indices(self, filename: str = "legislative_shapley_values.png") -> Path:
@@ -77,8 +76,7 @@ class ForensicDiagnosticPlots:
         plt.tight_layout()
 
         out_path = self.output_dir / filename
-        plt.savefig(out_path, dpi=300)
-        plt.close()
+        save_figure(out_path)
         return out_path
 
     def plot_seat_sensitivity_curves(self, filename: str = "seat_sensitivity_curves.png") -> Path:
@@ -107,6 +105,5 @@ class ForensicDiagnosticPlots:
         plt.tight_layout()
 
         out_path = self.output_dir / filename
-        plt.savefig(out_path, dpi=300)
-        plt.close()
+        save_figure(out_path)
         return out_path

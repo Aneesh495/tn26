@@ -7,7 +7,7 @@ import seaborn as sns
 
 from tn26.config import PLOTS_DIR
 from tn26.models.voter_transition_matrix import EcologicalInferenceVoterFlow
-from tn26.visualization.style import apply_academic_style
+from tn26.visualization.style import apply_academic_style, save_figure
 
 
 class VoterFlowVisualizer:
@@ -43,8 +43,7 @@ class VoterFlowVisualizer:
         plt.tight_layout()
 
         out_path = self.output_dir / filename
-        plt.savefig(out_path, dpi=300)
-        plt.close()
+        save_figure(out_path)
         return out_path
 
     def plot_tvk_provenance_breakdown(self, filename: str = "tvk_coalition_provenance.png") -> Path:
@@ -80,6 +79,5 @@ class VoterFlowVisualizer:
         plt.tight_layout()
 
         out_path = self.output_dir / filename
-        plt.savefig(out_path, dpi=300)
-        plt.close()
+        save_figure(out_path)
         return out_path

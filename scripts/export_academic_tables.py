@@ -27,6 +27,8 @@ def export_tables():
     banzhaf = game_engine.compute_banzhaf_power_index()
     stylometrics = speech_loader.compute_stylometrics()
 
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+
     # Write Markdown Tables
     with output_file.open("w", encoding="utf-8") as f:
         f.write("# Academic Appendix: Statistical Tables and Econometric Models\n\n")

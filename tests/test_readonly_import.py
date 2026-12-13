@@ -1,0 +1,45 @@
+"""Packaging and output-path regressions independent of election datasets."""
+
+import subprocess
+import sys
+from pathlib import Path
+
+
+def test_config_import_never_creates_output_directories():
+    root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [
+            sys.executable, "-c",
+            "from pathlib import Path; from unittest.mock import patch; "
+            "guard = patch.object(Path, 'mkdir', side_effect=PermissionError('read-only install')); "
+            "guard.start(); import tn26.config as c; guard.stop(); "
+            "assert c.DOCS_DIR.name == 'docs' and c.PLOTS_DIR.name == 'plots'",
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_plot_writer_creates_custom_output_directory(tmp_path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import pandas as pd
+    from tn26.visualization.maps_and_choropleths import RegionalSeatVisualizer
+
+    class FixtureParser:
+        def get_regional_breakdown(self):
+            return pd.DataFrame({"Example bloc": [2, 4]}, index=["North", "South"])
+
+    before = plt.get_fignums()
+    destination = tmp_path / "new reports"
+    plotter = RegionalSeatVisualizer(parser=FixtureParser(), output_dir=destination)
+    assert not destination.exists()
+    output = plotter.plot_regional_seat_breakdown("chart.png")
+    assert output == destination / "chart.png"
+    assert output.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert plt.get_fignums() == before
