@@ -8,7 +8,7 @@ import seaborn as sns
 from tn26.config import BLOC_COLOR_MAP, PLOTS_DIR
 from tn26.data_ingestion.eci_parser import ECIResultParser
 from tn26.features.swing_elasticity import SwingElasticityCalculator
-from tn26.visualization.style import apply_academic_style
+from tn26.visualization.style import apply_academic_style, save_figure
 
 
 class RegionalSeatVisualizer:
@@ -48,8 +48,7 @@ class RegionalSeatVisualizer:
         plt.tight_layout()
 
         out_path = self.output_dir / filename
-        plt.savefig(out_path, dpi=300)
-        plt.close()
+        save_figure(out_path)
         return out_path
 
     def plot_victory_margin_distribution(self, filename: str = "victory_margins_histogram.png") -> Path:
@@ -70,6 +69,5 @@ class RegionalSeatVisualizer:
         plt.tight_layout()
 
         out_path = self.output_dir / filename
-        plt.savefig(out_path, dpi=300)
-        plt.close()
+        save_figure(out_path)
         return out_path
