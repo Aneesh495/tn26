@@ -10,9 +10,6 @@ DATA_GEO_DIR: Path = DATA_DIR / "geo"
 DOCS_DIR: Path = ROOT_DIR / "docs"
 PLOTS_DIR: Path = ROOT_DIR / "plots"
 
-PLOTS_DIR.mkdir(parents=True, exist_ok=True)
-DOCS_DIR.mkdir(parents=True, exist_ok=True)
-
 # Total assembly constituencies in Tamil Nadu Legislative Assembly
 TOTAL_ASSEMBLY_SEATS: int = 234
 MAJORITY_SEAT_THRESHOLD: int = 118
