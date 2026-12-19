@@ -60,7 +60,8 @@ class ECIResultParser:
             raise FileNotFoundError(f"Missing TVK winners dataset at {tvk_path}")
 
         df = pd.read_csv(tvk_path, encoding="utf-8-sig")
-        assert len(df) == 108, f"Expected 108 official TVK winners, found {len(df)}"
+        if len(df) != GROUND_TRUTH_2026["TVK"]:
+            raise ValueError(f"Expected {GROUND_TRUTH_2026['TVK']} official TVK winners, found {len(df)}")
         self._tvk_winners_df = df
         return df.copy()
 
@@ -74,7 +75,8 @@ class ECIResultParser:
             raise FileNotFoundError(f"Missing full 2026 results at {full_path}")
 
         df = pd.read_csv(full_path, encoding="utf-8")
-        assert len(df) == TOTAL_ASSEMBLY_SEATS, f"Expected 234 ACs, got {len(df)}"
+        if len(df) != TOTAL_ASSEMBLY_SEATS:
+            raise ValueError(f"Expected {TOTAL_ASSEMBLY_SEATS} ACs, got {len(df)}")
         self._full_df = df
         return df.copy()
 
@@ -88,14 +90,17 @@ class ECIResultParser:
             raise FileNotFoundError(f"Missing historical dataset at {hist_path}")
 
         df = pd.read_csv(hist_path, encoding="utf-8")
-        assert len(df) == TOTAL_ASSEMBLY_SEATS
+        if len(df) != TOTAL_ASSEMBLY_SEATS:
+            raise ValueError(f"Expected {TOTAL_ASSEMBLY_SEATS} historical ACs, got {len(df)}")
         self._historical_df = df
         return df.copy()
 
     def _validate_margins_schema(self, df: pd.DataFrame) -> None:
         """Perform formal accounting integrity checks on ECI returns."""
-        assert len(df) == TOTAL_ASSEMBLY_SEATS, f"Dataset has {len(df)} rows, expected 234"
-        assert df["ac_no"].nunique() == TOTAL_ASSEMBLY_SEATS, "AC numbers are not unique"
+        if len(df) != TOTAL_ASSEMBLY_SEATS:
+            raise ValueError(f"Dataset has {len(df)} rows, expected {TOTAL_ASSEMBLY_SEATS}")
+        if df["ac_no"].nunique() != TOTAL_ASSEMBLY_SEATS:
+            raise ValueError("AC numbers are not unique")
 
         # Check arithmetic consistency: Winner Votes - Runner-up Votes == Margin
         calc_margin = df["winner_votes"].astype(int) - df["runner_up_votes"].astype(int)
@@ -121,10 +126,15 @@ class ECIResultParser:
         dmk_bloc_seats = sum(count for party, count in party_counts.items() if party in SPA_PARTIES)
         admk_bloc_seats = sum(count for party, count in party_counts.items() if party in AIADMK_FRONT_PARTIES)
 
-        # Confirm exact alignment with ground truth
-        assert tvk_seats == GROUND_TRUTH_2026["TVK"], f"TVK seat mismatch: {tvk_seats} != 108"
-        assert dmk_bloc_seats == GROUND_TRUTH_2026["DMK_led_bloc"], f"DMK bloc mismatch: {dmk_bloc_seats} != 73"
-        assert admk_bloc_seats == GROUND_TRUTH_2026["AIADMK_led_bloc"], f"AIADMK bloc mismatch: {admk_bloc_seats} != 53"
+        # Input-data contracts must stay active under Python -O.
+        for bloc, count in (
+            ("TVK", tvk_seats),
+            ("DMK_led_bloc", dmk_bloc_seats),
+            ("AIADMK_led_bloc", admk_bloc_seats),
+        ):
+            expected = GROUND_TRUTH_2026[bloc]
+            if count != expected:
+                raise ValueError(f"{bloc} seat mismatch: {count} != {expected}")
 
         return {
             "TVK": tvk_seats,

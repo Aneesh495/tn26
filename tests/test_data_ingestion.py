@@ -1,4 +1,7 @@
 """Unit tests for data ingestion, ECI parsing, and schema validation."""
+import subprocess
+import sys
+
 import pytest
 import pandas as pd
 
@@ -20,6 +23,30 @@ def test_eci_parser_totals():
     assert tallies["DMK_led_bloc"] == 73
     assert tallies["AIADMK_led_bloc"] == 53
     assert tallies["Total_Seats"] == 234
+
+
+@pytest.mark.parametrize("kind, message", [
+    ("short", "expected 234"),
+    ("duplicate", "AC numbers are not unique"),
+])
+def test_eci_csv_contracts_remain_active_in_optimized_python(tmp_path, kind, message):
+    margins = ECIResultParser().load_constituency_margins()
+    if kind == "short":
+        margins = margins.iloc[:-1]
+    else:
+        margins.loc[1, "ac_no"] = margins.loc[0, "ac_no"]
+    margins.to_csv(tmp_path / "constituency_margins.csv", index=False)
+    result = subprocess.run(
+        [sys.executable, "-O", "-c",
+         "from pathlib import Path; import sys;"
+         "from tn26.data_ingestion.eci_parser import ECIResultParser;"
+         "ECIResultParser(Path(sys.argv[1])).load_constituency_margins()",
+         str(tmp_path)],
+        capture_output=True, text=True, timeout=10, check=False,
+    )
+    assert result.returncode != 0
+    assert "ValueError:" in result.stderr
+    assert message in result.stderr
 
 
 def test_official_tvk_winners():
