@@ -1,5 +1,6 @@
 """Academic publication plotting style definitions and aesthetic configurations."""
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import matplotlib.pyplot as plt
 import seaborn as sns
 
@@ -36,6 +37,14 @@ def save_figure(output: Path) -> None:
     """Create the output folder only when a chart is about to be written."""
     try:
         output.parent.mkdir(parents=True, exist_ok=True)
-        plt.savefig(output, dpi=300)
+        # Matplotlib appends the default format when no suffix is supplied.
+        if not output.suffix:
+            output = output.with_name(output.name + "." + plt.rcParams["savefig.format"])
+        # Publish only after rendering succeeds; the temporary file is on the
+        # same filesystem so replace is atomic, and failures leave no partial.
+        with TemporaryDirectory(dir=output.parent) as folder:
+            temporary = Path(folder) / output.name
+            plt.savefig(temporary, dpi=300)
+            temporary.replace(output)
     finally:
         plt.close()
